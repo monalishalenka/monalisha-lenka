@@ -1,26 +1,34 @@
-// Scroll Progress
-window.onscroll=function(){
-  let winScroll=document.body.scrollTop||document.documentElement.scrollTop;
-  let height=document.documentElement.scrollHeight-document.documentElement.clientHeight;
-  document.getElementById("progress").style.width=(winScroll/height)*100+"%";
-};
+// Scroll progress
+window.addEventListener("scroll",()=>{
+  let scrollTop=document.documentElement.scrollTop;
+  let scrollHeight=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  document.getElementById("progress-bar").style.width=(scrollTop/scrollHeight)*100+"%";
+});
 
-// Typing Animation
-const texts=["Operations Specialist","HR Strategist","Logistics Optimizer"];
-let count=0, index=0, currentText="", letter="";
+// Typing effect
+const roles=["Operations Specialist","HR Strategist","Logistics Optimizer"];
+let roleIndex=0,charIndex=0,isDeleting=false;
 
-(function type(){
-  if(count===texts.length){count=0;}
-  currentText=texts[count];
-  letter=currentText.slice(0,++index);
-  document.getElementById("typing").textContent=letter;
-  if(letter.length===currentText.length){
-    count++; index=0;
-    setTimeout(type,1500);
-  } else {
-    setTimeout(type,100);
+function type(){
+  const current=roles[roleIndex];
+  const element=document.getElementById("typing");
+
+  if(isDeleting){
+    element.textContent=current.substring(0,charIndex--);
+  }else{
+    element.textContent=current.substring(0,charIndex++);
   }
-})();
+
+  if(!isDeleting && charIndex===current.length){
+    setTimeout(()=>isDeleting=true,1000);
+  }else if(isDeleting && charIndex===0){
+    isDeleting=false;
+    roleIndex=(roleIndex+1)%roles.length;
+  }
+
+  setTimeout(type,isDeleting?60:100);
+}
+document.addEventListener("DOMContentLoaded",type);
 
 // EmailJS
 (function(){
@@ -30,10 +38,6 @@ let count=0, index=0, currentText="", letter="";
 document.getElementById("contact-form").addEventListener("submit",function(e){
   e.preventDefault();
   emailjs.sendForm("YOUR_SERVICE_ID","YOUR_TEMPLATE_ID",this)
-  .then(()=>alert("Message Sent Successfully!"));
-});
-
-// CV Download Tracking
-document.getElementById("downloadBtn").addEventListener("click",()=>{
-  console.log("CV Downloaded");
+  .then(()=>alert("Message Sent Successfully!"))
+  .catch(()=>alert("Error sending message"));
 });
